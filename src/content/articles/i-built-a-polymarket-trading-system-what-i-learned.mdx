@@ -192,25 +192,17 @@ Over about two months of part-time work, the system moved through a staged build
 By the end of the first working stage, the trading flow looked like this:
 
 ```mermaid
-sequenceDiagram
-    participant X as Tracked wallet or signal source
-    participant T as Tracker
-    participant TR as Execution trader
-    participant PM as Polymarket and Chain
-    participant M as Monitoring
-    participant DB as Mongo and Redis
-
-    X->>T: Wallet event or external signal
-    T->>T: Match user config(s)
-    T->>TR: Send buy or sell signal
-    TR->>PM: Submit order or transaction
-    TR->>DB: Create pending trade record
-    PM-->>TR: Fill or confirmation data
-    TR->>DB: Match update to pending trade
-    TR->>DB: Persist fill price and status
-    M->>DB: Observe positions and trade state
-    M->>PM: Reconcile live positions and redemption status
-    M->>TR: Trigger exit or redemption when needed
+flowchart TD
+  X[Tracked wallet or signal source] --> T[Tracker]
+  T --> CFG[Match user config]
+  CFG --> TR[Execution trader]
+  TR --> PM[Polymarket and chain]
+  PM --> FILL[Fill or confirmation data]
+  TR --> DB[(Mongo and Redis)]
+  FILL --> DB
+  DB --> M[Monitoring]
+  M --> REC[Reconcile live positions]
+  M --> EXIT[Trigger exit or redemption]
 ```
 
 That flow let us:
